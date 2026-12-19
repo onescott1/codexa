@@ -1,22 +1,11 @@
 
 import React, { useState } from "react";
 import {
-  Code2,
-  FolderOpen,
-  Terminal,
-  Bug,
-  Sparkles,
-  Settings,
-  Search,
-  Play,
-  Plus,
-  FileCode,
-  PanelLeft,
-  Cpu,
-  Layers,
-  Globe,
-  Zap
+  Code2, FolderOpen, Terminal, Bug, Sparkles,
+  Settings, Search, Play, Plus, FileCode,
+  PanelLeft, Cpu, Layers, Globe, Zap
 } from "lucide-react";
+import CodeEditor from "./CodeEditor";
 
 export default function App() {
   const [active, setActive] = useState("Editor");
@@ -47,9 +36,7 @@ greet();`
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-icon">
-            <Code2 />
-          </div>
+          <div className="brand-icon"><Code2 /></div>
           <div>
             <strong>CODEXA</strong>
             <small>UNIVERSAL IDE</small>
@@ -62,9 +49,7 @@ greet();`
         </div>
 
         <div className="top-actions">
-          <button title="Search">
-            <Search />
-          </button>
+          <button title="Search"><Search /></button>
           <button title="Settings" onClick={() => setActive("Settings")}>
             <Settings />
           </button>
@@ -80,15 +65,10 @@ greet();`
           <nav>
             {menu.map((item) => {
               const Icon = item.icon;
-
               return (
                 <button
                   key={item.name}
-                  className={
-                    active === item.name
-                      ? "nav-item selected"
-                      : "nav-item"
-                  }
+                  className={active === item.name ? "nav-item selected" : "nav-item"}
                   onClick={() => setActive(item.name)}
                 >
                   <Icon size={18} />
@@ -105,10 +85,7 @@ greet();`
               <p>More power for your development journey.</p>
             </div>
 
-            <button
-              className="nav-item"
-              onClick={() => setActive("Settings")}
-            >
+            <button className="nav-item" onClick={() => setActive("Settings")}>
               <Settings size={18} />
               <span>Settings</span>
             </button>
@@ -123,10 +100,7 @@ greet();`
               <p>Your complete programming workspace.</p>
             </div>
 
-            <button
-              className="new-project"
-              onClick={() => setActive("Projects")}
-            >
+            <button className="new-project" onClick={() => setActive("Projects")}>
               <Plus size={17} />
               New Project
             </button>
@@ -162,22 +136,17 @@ greet();`
             <div className="panel-header">
               <div className="tab">
                 <FileCode size={16} />
-                main.js
+                CODEXA Editor
                 <span className="tab-dot"></span>
               </div>
 
               <div className="editor-actions">
-                <button onClick={() => setCode("")}>
-                  Clear
-                </button>
-
+                <button onClick={() => setCode("")}>Clear</button>
                 <button
                   className="run-button"
-                  onClick={() =>
-                    setOutput(
-                      "CODEXA: Code execution interface is ready. A real execution engine will be connected next."
-                    )
-                  }
+                  onClick={() => setOutput(
+                    "CODEXA: Editor connected. A real execution engine will be added next."
+                  )}
                 >
                   <Play size={15} />
                   Run
@@ -185,20 +154,7 @@ greet();`
               </div>
             </div>
 
-            <div className="editor-content">
-              <div className="line-numbers">
-                {code.split("\n").map((_, i) => (
-                  <div key={i}>{i + 1}</div>
-                ))}
-              </div>
-
-              <textarea
-                spellCheck={false}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                aria-label="Code editor"
-              />
-            </div>
+            <CodeEditor code={code} onChange={setCode} />
           </section>
 
           <section className="terminal-panel">
@@ -207,12 +163,8 @@ greet();`
                 <Terminal size={16} />
                 OUTPUT / TERMINAL
               </div>
-
-              <button onClick={() => setOutput("")}>
-                Clear output
-              </button>
+              <button onClick={() => setOutput("")}>Clear output</button>
             </div>
-
             <pre>{output}</pre>
           </section>
 
@@ -221,10 +173,7 @@ greet();`
               <span className="online-dot"></span>
               CODEXA Ready
             </span>
-
-            <span>
-              Universal Development Ecosystem
-            </span>
+            <span>Universal Development Ecosystem</span>
           </footer>
         </main>
       </div>
