@@ -35,6 +35,77 @@ greet();`
 
   
   const runCode = () => {
+  
+    if (language === "python") {
+      setOutput("Starting Python environment...");
+
+      const workerCode = `
+        importScripts(
+          "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"
+        );
+
+        let pyodidePromise = loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
+        });
+
+        onmessage = async (event) => {
+          try {
+            const pyodide = await pyodidePromise;
+            const logs = [];
+
+            pyodide.setStdout({
+              batched: (message) => logs.push(message)
+            });
+
+            pyodide.setStderr({
+              batched: (message) => logs.push("ERROR: " + message)
+            });
+
+            await pyodide.runPythonAsync(event.data);
+
+            postMessage({
+              output: logs.join("\\n") ||
+                "Python executed successfully."
+            });
+          } catch (error) {
+            postMessage({
+              output: "Python error: " + error.message
+            });
+          }
+        };
+      `;
+
+      const blob = new Blob([workerCode], {
+        type: "text/javascript"
+      });
+
+      const workerUrl = URL.createObjectURL(blob);
+      const worker = new Worker(workerUrl);
+
+      const timer = window.setTimeout(() => {
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+        setOutput("Python execution timed out.");
+      }, 15000);
+
+      worker.onmessage = (event) => {
+        window.clearTimeout(timer);
+        setOutput(event.data.output);
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+      };
+
+      worker.onerror = () => {
+        window.clearTimeout(timer);
+        setOutput("Python worker failed to start.");
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+      };
+
+      worker.postMessage(code);
+      return;
+    }
+ 
     setOutput("Running JavaScript...");
 
     const frame = document.createElement("iframe");
