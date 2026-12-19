@@ -32,6 +32,72 @@ greet();`
     { name: "Extensions", icon: Layers }
   ];
 
+  
+  const runCode = () => {
+    setOutput("Running JavaScript...");
+
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.style.display = "none";
+
+    const userCode = JSON.stringify(code);
+
+    frame.srcdoc = `
+      <script>
+        const logs = [];
+        const safeConsole = {
+          log: (...args) => logs.push(args.join(" ")),
+          error: (...args) => logs.push("ERROR: " + args.join(" ")),
+          warn: (...args) => logs.push("WARNING: " + args.join(" "))
+        };
+
+        try {
+          new Function("console", ${userCode})(safeConsole);
+          parent.postMessage({
+            type: "codexa-result",
+            output: logs.join("\\n") || "Code executed successfully."
+          }, "*");
+        } catch (error) {
+          parent.postMessage({
+            type: "codexa-error",
+            output: error.message
+          }, "*");
+        }
+      <\/script>
+    `;
+
+    let finished = false;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.source !== frame.contentWindow) return;
+
+      if (
+        event.data?.type === "codexa-result" ||
+        event.data?.type === "codexa-error"
+      ) {
+        setOutput(event.data.output);
+        cleanup();
+      }
+    };
+
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("message", handleMessage);
+      frame.remove();
+    };
+
+    window.addEventListener("message", handleMessage);
+    document.body.appendChild(frame);
+
+    const timer = window.setTimeout(() => {
+      setOutput("Execution time limit exceeded.");
+      cleanup();
+    }, 3000);
+  };
+
+
   return (
     <div className="app">
       <header className="topbar">
