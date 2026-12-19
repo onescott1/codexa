@@ -86,7 +86,7 @@ greet();`
         worker.terminate();
         URL.revokeObjectURL(workerUrl);
         setOutput("Python execution timed out.");
-      }, 15000);
+      }, 60000);
 
       worker.onmessage = (event) => {
         window.clearTimeout(timer);
