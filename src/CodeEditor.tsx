@@ -5,11 +5,13 @@ import Editor from "@monaco-editor/react";
 type CodeEditorProps = {
   code: string;
   onChange: (value: string) => void;
+  onLanguageChange: (language: string) => void;
 };
 
 export default function CodeEditor({
   code,
   onChange,
+  onLanguageChange,
 }: CodeEditorProps) {
   const [language, setLanguage] = useState("javascript");
 
@@ -30,6 +32,11 @@ export default function CodeEditor({
     "sql",
   ];
 
+  const changeLanguage = (value: string) => {
+    setLanguage(value);
+    onLanguageChange(value);
+  };
+
   return (
     <div style={{ width: "100%", background: "#0b111d" }}>
       <div
@@ -48,7 +55,7 @@ export default function CodeEditor({
 
         <select
           value={language}
-          onChange={(event) => setLanguage(event.target.value)}
+          onChange={(event) => changeLanguage(event.target.value)}
           style={{
             background: "#172747",
             color: "#ffffff",
