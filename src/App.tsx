@@ -210,9 +210,7 @@ greet();`
                 <button onClick={() => setCode("")}>Clear</button>
                 <button
                   className="run-button"
-                  onClick={() => setOutput(
-                    "CODEXA: Editor connected. A real execution engine will be added next."
-                  )}
+                  onClick={runCode}
                 >
                   <Play size={15} />
                   Run
