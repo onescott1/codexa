@@ -9,6 +9,7 @@ import CodeEditor from "./CodeEditor";
 
 export default function App() {
   const [active, setActive] = useState("Editor");
+  const [language, setLanguage] = useState("javascript");
   const [code, setCode] = useState(
 `// Welcome to CODEXA
 // Your universal programming workspace
@@ -218,7 +219,11 @@ greet();`
               </div>
             </div>
 
-            <CodeEditor code={code} onChange={setCode} />
+            <CodeEditor
+  code={code}
+  onChange={setCode}
+  onLanguageChange={setLanguage}
+/>
           </section>
 
           <section className="terminal-panel">
