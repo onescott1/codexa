@@ -214,14 +214,13 @@ folders: []
   };
 
  
-const createFolder = () => {
-  if (!currentProject) return;
+const createFolder = (name: string) => {
+  if (!currentProject || !name.trim()) return;
 
-  const name = window.prompt("Enter folder name:");
-  if (!name?.trim()) return;
+  const cleanName = name.trim();
 
   if (currentProject.folders.some(
-    folder => folder.name.toLowerCase() === name.trim().toLowerCase()
+    folder => folder.name.toLowerCase() === cleanName.toLowerCase()
   )) {
     window.alert("A folder with that name already exists.");
     return;
@@ -229,7 +228,7 @@ const createFolder = () => {
 
   const folder: ExplorerFolder = {
     id: String(Date.now()),
-    name: name.trim(),
+    name: cleanName,
     parentId: null
   };
 
