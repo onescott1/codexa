@@ -655,6 +655,16 @@ const deleteFolder = (folder: ExplorerFolder) => {
               </div>
 
               <section className="editor-panel">
+                <FileExplorer
+  files={currentProject?.files || []}
+  folders={currentProject?.folders || []}
+  activeFileId={activeFileId}
+  onSelectFile={openFile}
+  onCreateFile={createFile}
+  onCreateFolder={createFolder}
+  onDeleteFile={deleteFile}
+  onDeleteFolder={deleteFolder}
+/>
                 <div className="panel-header">
                   <div className="tab">
                     <FileCode size={16} />
