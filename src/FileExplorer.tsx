@@ -1,0 +1,173 @@
+
+import React, { useState } from "react";
+import {
+  Folder, FolderOpen, FileCode, Plus, ChevronRight,
+  ChevronDown, Trash2
+} from "lucide-react";
+
+export type ExplorerFile = {
+  id: string;
+  name: string;
+  language: string;
+  content: string;
+  folderId: string | null;
+};
+
+export type ExplorerFolder = {
+  id: string;
+  name: string;
+  parentId: string | null;
+};
+
+type FileExplorerProps = {
+  files: ExplorerFile[];
+  folders: ExplorerFolder[];
+  activeFileId: string;
+  onSelectFile: (file: ExplorerFile) => void;
+  onCreateFile: () => void;
+  onCreateFolder: () => void;
+  onDeleteFile: (file: ExplorerFile) => void;
+  onDeleteFolder: (folder: ExplorerFolder) => void;
+};
+
+export default function FileExplorer({
+  files,
+  folders,
+  activeFileId,
+  onSelectFile,
+  onCreateFile,
+  onCreateFolder,
+  onDeleteFile,
+  onDeleteFolder
+}: FileExplorerProps) {
+  const [expanded, setExpanded] = useState<string[]>([]);
+
+  const toggleFolder = (id: string) => {
+    setExpanded(previous =>
+      previous.includes(id)
+        ? previous.filter(item => item !== id)
+        : [...previous, id]
+    );
+  };
+
+  const renderFolder = (parentId: string | null): React.ReactNode => {
+    const childFolders = folders.filter(
+      folder => folder.parentId === parentId
+    );
+
+    const childFiles = files.filter(
+      file => file.folderId === parentId
+    );
+
+    return (
+      <>
+        {childFolders.map(folder => {
+          const isOpen = expanded.includes(folder.id);
+
+          return (
+            <div key={folder.id}>
+              <div style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "7px 5px"
+              }}>
+                <button
+                  onClick={() => toggleFolder(folder.id)}
+                  style={{ display: "flex", alignItems: "center", gap: 5, flex: 1, textAlign: "left" }}
+                >
+                  {isOpen
+                    ? <ChevronDown size={15} />
+                    : <ChevronRight size={15} />}
+                  {isOpen
+                    ? <FolderOpen size={17} />
+                    : <Folder size={17} />}
+                  {folder.name}
+                </button>
+
+                <button
+                  title="Delete folder"
+                  onClick={() => onDeleteFolder(folder)}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+
+              {isOpen && (
+                <div style={{ paddingLeft: 18 }}>
+                  {renderFolder(folder.id)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {childFiles.map(file => (
+          <button
+            key={file.id}
+            onClick={() => onSelectFile(file)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 7,
+              width: "100%",
+              textAlign: "left",
+              padding: "8px 10px",
+              borderRadius: 6,
+              background: file.id === activeFileId
+                ? "#343b57"
+                : "transparent",
+              color: "inherit"
+            }}
+          >
+            <FileCode size={16} />
+            {file.name}
+            <span style={{ flex: 1 }} />
+            <span
+              onClick={event => {
+                event.stopPropagation();
+                onDeleteFile(file);
+              }}
+              title="Delete file"
+            >
+              <Trash2 size={13} />
+            </span>
+          </button>
+        ))}
+      </>
+    );
+  };
+
+  return (
+    <section style={{
+      padding: 12,
+      border: "1px solid #343746",
+      borderRadius: 10,
+      color: "inherit"
+    }}>
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 12
+      }}>
+        <strong>EXPLORER</strong>
+
+        <div style={{ display: "flex", gap: 8 }}>
+          <button title="New file" onClick={onCreateFile}>
+            <Plus size={17} />
+          </button>
+          <button title="New folder" onClick={onCreateFolder}>
+            <Folder size={17} />
+          </button>
+        </div>
+      </div>
+
+      {files.length === 0 && folders.length === 0 ? (
+        <p>No files or folders yet.</p>
+      ) : (
+        renderFolder(null)
+      )}
+    </section>
+  );
+}
