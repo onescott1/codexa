@@ -235,7 +235,7 @@ const createFolder = (name: string) => {
 
   setWorkspace(previous => ({
     projects: previous.projects.map(project =>
-      project.id === activeProjectId
+      project.id === currentProject.id
         ? {
             ...project,
             folders: [...project.folders, folder]
