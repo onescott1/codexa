@@ -25,7 +25,7 @@ type FileExplorerProps = {
   activeFileId: string;
   onSelectFile: (file: ExplorerFile) => void;
   onCreateFile: () => void;
-  onCreateFolder: () => void;
+  onCreateFolder: (name: string) => void;
   onDeleteFile: (file: ExplorerFile) => void;
   onDeleteFolder: (folder: ExplorerFolder) => void;
 };
@@ -49,6 +49,25 @@ export default function FileExplorer({
         : [...previous, id]
     );
   };
+  const [showFolderInput, setShowFolderInput] = useState(false);
+const [folderName, setFolderName] = useState("");
+
+const submitFolder = () => {
+  const name = folderName.trim();
+
+  if (!name) return;
+
+  if (folders.some(
+    folder => folder.name.toLowerCase() === name.toLowerCase()
+  )) {
+    window.alert("A folder with that name already exists.");
+    return;
+  }
+
+  onCreateFolder(name);
+  setFolderName("");
+  setShowFolderInput(false);
+};
 
   const renderFolder = (parentId: string | null): React.ReactNode => {
     const childFolders = folders.filter(
@@ -157,9 +176,43 @@ export default function FileExplorer({
           <button title="New file" onClick={onCreateFile}>
             <Plus size={17} />
           </button>
-          <button title="New folder" onClick={onCreateFolder}>
-            <Folder size={17} />
-          </button>
+          {!showFolderInput ? (
+  <button
+    title="New folder"
+    onClick={() => setShowFolderInput(true)}
+  >
+    <Folder size={17} />
+  </button>
+) : (
+  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+    <input
+      autoFocus
+      value={folderName}
+      onChange={event => setFolderName(event.target.value)}
+      onKeyDown={event => {
+        if (event.key === "Enter") submitFolder();
+        if (event.key === "Escape") {
+          setShowFolderInput(false);
+          setFolderName("");
+        }
+      }}
+      placeholder="Folder name"
+      style={{
+        background: "#202638",
+        color: "#ffffff",
+        border: "1px solid #64748b",
+        borderRadius: 6,
+        padding: "8px",
+        width: 130
+      }}
+    />
+    <button onClick={submitFolder}>Create</button>
+    <button onClick={() => {
+      setShowFolderInput(false);
+      setFolderName("");
+    }}>Cancel</button>
+  </div>
+)}
         </div>
       </div>
 
