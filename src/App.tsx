@@ -167,7 +167,8 @@ export default function App() {
         id: String(Date.now() + 1),
         name: "main.js",
         language: "javascript",
-        content: `// ${name.trim()}\nconsole.log("Hello from CODEXA!");`
+        content: `// ${name.trim()}\nconsole.log("Hello from CODEXA!");`,
+        folderId: null
       }],
 folders: []
     };
