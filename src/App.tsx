@@ -7,18 +7,26 @@ import {
   Save, FolderPlus
 } from "lucide-react";
 import CodeEditor from "./CodeEditor";
-
+import FileExplorer from "./FileExplorer";
 type ProjectFile = {
   id: string;
   name: string;
   language: string;
   content: string;
+  folderId: string | null;
+};
+
+type ExplorerFolder = {
+  id: string;
+  name: string;
+  parentId: string | null;
 };
 
 type Project = {
   id: string;
   name: string;
   files: ProjectFile[];
+  folders: ExplorerFolder[];
 };
 
 type Workspace = {
@@ -39,25 +47,44 @@ function greet() {
   console.log("Welcome to CODEXA!");
 }
 
-greet();`
-    }]
+greet();
+`,
+    folderId: null
+}],
+folders: []
   }]
 };
+
 
 function loadWorkspace(): Workspace {
   try {
     const saved = localStorage.getItem("codexa-workspace");
+
     if (saved) {
       const parsed = JSON.parse(saved);
+
       if (Array.isArray(parsed.projects) && parsed.projects.length > 0) {
-        return parsed;
+        const projects = parsed.projects.map((project: any) => ({
+          ...project,
+          folders: Array.isArray(project.folders) ? project.folders : [],
+          files: Array.isArray(project.files)
+            ? project.files.map((file: any) => ({
+                ...file,
+                folderId: file.folderId ?? null
+              }))
+            : []
+        }));
+
+        return { projects };
       }
     }
   } catch {
     console.warn("Could not load saved CODEXA workspace.");
   }
+
   return starterWorkspace;
 }
+
 
 function languageFromName(name: string): string {
   const extension = name.split(".").pop()?.toLowerCase();
@@ -141,7 +168,8 @@ export default function App() {
         name: "main.js",
         language: "javascript",
         content: `// ${name.trim()}\nconsole.log("Hello from CODEXA!");`
-      }]
+      }],
+folders: []
     };
 
     setWorkspace(previous => ({
@@ -163,12 +191,13 @@ export default function App() {
       return;
     }
 
-    const file: ProjectFile = {
-      id: String(Date.now()),
-      name: name.trim(),
-      language: languageFromName(name.trim()),
-      content: ""
-    };
+  const file: ProjectFile = {
+  id: String(Date.now()),
+  name: name.trim(),
+  language: languageFromName(name.trim()),
+  content: "",
+  folderId: null
+};
 
     setWorkspace(previous => ({
       projects: previous.projects.map(project =>
@@ -183,6 +212,76 @@ export default function App() {
     setLanguage(file.language);
     setActive("Editor");
   };
+
+ 
+const createFolder = () => {
+  if (!currentProject) return;
+
+  const name = window.prompt("Enter folder name:");
+  if (!name?.trim()) return;
+
+  if (currentProject.folders.some(
+    folder => folder.name.toLowerCase() === name.trim().toLowerCase()
+  )) {
+    window.alert("A folder with that name already exists.");
+    return;
+  }
+
+  const folder: ExplorerFolder = {
+    id: String(Date.now()),
+    name: name.trim(),
+    parentId: null
+  };
+
+  setWorkspace(previous => ({
+    projects: previous.projects.map(project =>
+      project.id === activeProjectId
+        ? {
+            ...project,
+            folders: [...project.folders, folder]
+          }
+        : project
+    )
+  }));
+};
+
+const deleteFolder = (folder: ExplorerFolder) => {
+  if (!currentProject) return;
+
+  if (!window.confirm(`Delete folder "${folder.name}"? Its files will be moved to the project root.`)) {
+    return;
+  }
+
+  const folderIds = new Set<string>([folder.id]);
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+
+    currentProject.folders.forEach(item => {
+      if (item.parentId && folderIds.has(item.parentId) && !folderIds.has(item.id)) {
+        folderIds.add(item.id);
+        changed = true;
+      }
+    });
+  }
+
+  setWorkspace(previous => ({
+    projects: previous.projects.map(project =>
+      project.id === activeProjectId
+        ? {
+            ...project,
+            folders: project.folders.filter(item => !folderIds.has(item.id)),
+            files: project.files.map(file =>
+              file.folderId && folderIds.has(file.folderId)
+                ? { ...file, folderId: null }
+                : file
+            )
+          }
+        : project
+    )
+  }));
+};
 
   const openFile = (file: ProjectFile) => {
     setActiveFileId(file.id);
