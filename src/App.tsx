@@ -183,11 +183,11 @@ folders: []
     setActive("Editor");
   };
 
-  const createFile = () => {
+  const createFile = (folderId: string | null = null) => {
     const name = window.prompt("Enter a file name, for example app.js:");
     if (!name?.trim() || !currentProject) return;
 
-    if (currentProject.files.some(f => f.name === name.trim())) {
+  if (currentProject.files.some(f => f.name === name.trim() && f.folderId === folderId)) {
       window.alert("A file with that name already exists.");
       return;
     }
@@ -197,7 +197,7 @@ folders: []
   name: name.trim(),
   language: languageFromName(name.trim()),
   content: "",
-  folderId: null
+  folderId
 };
 
     setWorkspace(previous => ({
