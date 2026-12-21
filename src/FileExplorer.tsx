@@ -120,9 +120,6 @@ const submitFolder = () => {
 }}
                 >
                   {isOpen
-                    ? <ChevronDown size={15} />
-                    : <ChevronRight size={15} />}
-                  {isOpen
                     ? <FolderOpen size={17} />
                     : <Folder size={17} />}
                   {folder.name}
