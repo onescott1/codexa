@@ -173,16 +173,33 @@ const submitFolder = () => {
         <strong>EXPLORER</strong>
 
         <div style={{ display: "flex", gap: 8 }}>
-          <button title="New file" onClick={onCreateFile}>
-            <Plus size={17} />
-          </button>
+        <button
+  title="New file"
+  onClick={onCreateFile}
+  style={{
+    background: "#1e293b",
+    color: "#e2e8f0",
+    border: "1px solid #475569",
+    borderRadius: 6,
+    padding: 8
+  }}
+>
+  <Plus size={17} />
+</button>
           {!showFolderInput ? (
-  <button
-    title="New folder"
-    onClick={() => setShowFolderInput(true)}
-  >
-    <Folder size={17} />
-  </button>
+<button
+  title="New folder"
+  onClick={() => setShowFolderInput(true)}
+  style={{
+    background: "#1e293b",
+    color: "#e2e8f0",
+    border: "1px solid #475569",
+    borderRadius: 6,
+    padding: 8
+  }}
+>
+  <Folder size={17} />
+</button>
 ) : (
   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
     <input
@@ -197,14 +214,17 @@ const submitFolder = () => {
         }
       }}
       placeholder="Folder name"
-      style={{
-        background: "#202638",
-        color: "#ffffff",
-        border: "1px solid #64748b",
-        borderRadius: 6,
-        padding: "8px",
-        width: 130
-      }}
+    style={{
+  background: "#0f172a",
+  color: "#ffffff",
+  border: "1px solid #64748b",
+  borderRadius: 6,
+  padding: "10px",
+  width: 150,
+  minWidth: 0,
+  fontSize: 14,
+  outline: "none"
+}}
     />
     <button onClick={submitFolder}>Create</button>
     <button onClick={() => {
