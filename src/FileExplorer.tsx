@@ -100,6 +100,9 @@ const submitFolder = () => {
     padding: "4px"
   }}
 >
+  {isOpen
+    ? <ChevronDown size={15} />
+    : <ChevronRight size={15} />}
 </button>
                 <button
             onClick={() => setSelectedFolderId(folder.id)}
