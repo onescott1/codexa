@@ -24,7 +24,7 @@ type FileExplorerProps = {
   folders: ExplorerFolder[];
   activeFileId: string;
   onSelectFile: (file: ExplorerFile) => void;
-  onCreateFile: () => void;
+  onCreateFile: (folderId: string | null) => void;
   onCreateFolder: (name: string) => void;
   onDeleteFile: (file: ExplorerFile) => void;
   onDeleteFolder: (folder: ExplorerFolder) => void;
@@ -197,7 +197,7 @@ borderRadius: 6,
         <div style={{ display: "flex", gap: 8 }}>
         <button
   title="New file"
-  onClick={onCreateFile}
+  onClick={() => onCreateFile(selectedFolderId)}
   style={{
     background: "#1e293b",
     color: "#e2e8f0",
