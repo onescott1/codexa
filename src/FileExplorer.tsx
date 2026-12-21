@@ -93,7 +93,18 @@ const submitFolder = () => {
               }}>
                 <button
                   onClick={() => toggleFolder(folder.id)}
-                  style={{ display: "flex", alignItems: "center", gap: 5, flex: 1, textAlign: "left" }}
+                style={{
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  flex: 1,
+  textAlign: "left",
+  background: "transparent",
+  color: "#e2e8f0",
+  border: "none",
+  padding: "8px",
+  width: "100%"
+}}
                 >
                   {isOpen
                     ? <ChevronDown size={15} />
