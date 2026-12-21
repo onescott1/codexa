@@ -41,7 +41,7 @@ export default function FileExplorer({
   onDeleteFolder
 }: FileExplorerProps) {
   const [expanded, setExpanded] = useState<string[]>([]);
-
+const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const toggleFolder = (id: string) => {
     setExpanded(previous =>
       previous.includes(id)
@@ -92,7 +92,17 @@ const submitFolder = () => {
                 padding: "7px 5px"
               }}>
                 <button
-                  onClick={() => toggleFolder(folder.id)}
+  onClick={() => toggleFolder(folder.id)}
+  style={{
+    background: "transparent",
+    color: "#e2e8f0",
+    border: "none",
+    padding: "4px"
+  }}
+>
+</button>
+                <button
+            onClick={() => setSelectedFolderId(folder.id)}
                 style={{
   display: "flex",
   alignItems: "center",
