@@ -27,6 +27,7 @@ type FileExplorerProps = {
   onCreateFile: (folderId: string | null) => void;
   onCreateFolder: (name: string) => void;
   onDeleteFile: (file: ExplorerFile) => void;
+  onMoveFile: (file: ExplorerFile) => void;
   onDeleteFolder: (folder: ExplorerFolder) => void;
 };
 
@@ -38,6 +39,7 @@ export default function FileExplorer({
   onCreateFile,
   onCreateFolder,
   onDeleteFile,
+  onMoveFile,
   onDeleteFolder
 }: FileExplorerProps) {
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -164,6 +166,16 @@ borderRadius: 6,
             <FileCode size={16} />
             {file.name}
             <span style={{ flex: 1 }} />
+           <span
+  onClick={event => {
+    event.stopPropagation();
+    onMoveFile(file);
+  }}
+  title="Move file"
+  style={{ cursor: "pointer", marginRight: 10 }}
+>
+  Move
+</span>
             <span
               onClick={event => {
                 event.stopPropagation();
