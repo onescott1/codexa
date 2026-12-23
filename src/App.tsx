@@ -215,7 +215,7 @@ folders: []
   };
 
  
-const createFolder = (name: string) => {
+const createFolder = (name: string, parentId: string | null = null) => {
   if (!currentProject || !name.trim()) return;
 
   const cleanName = name.trim();
@@ -230,7 +230,7 @@ const createFolder = (name: string) => {
   const folder: ExplorerFolder = {
     id: String(Date.now()),
     name: cleanName,
-    parentId: null
+    parentId: parentId
   };
 
   setWorkspace(previous => ({
