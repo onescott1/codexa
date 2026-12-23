@@ -351,6 +351,43 @@ const deleteFolder = (folder: ExplorerFolder) => {
     }
   };
 
+const moveFile = (file: ProjectFile) => {
+  if (!currentProject) return;
+
+  const destination = window.prompt(
+    "Enter destination folder name. Leave blank to move to project root:"
+  );
+
+  if (destination === null) return;
+
+  const folderName = destination.trim();
+
+  const targetFolder = folderName
+    ? currentProject.folders.find(
+        folder => folder.name.toLowerCase() === folderName.toLowerCase()
+      )
+    : null;
+
+  if (folderName && !targetFolder) {
+    window.alert("Folder not found.");
+    return;
+  }
+
+  setWorkspace(previous => ({
+    projects: previous.projects.map(project =>
+      project.id === activeProjectId
+        ? {
+            ...project,
+            files: project.files.map(item =>
+              item.id === file.id
+                ? { ...item, folderId: targetFolder?.id ?? null }
+                : item
+            )
+          }
+        : project
+    )
+  }));
+};
   const deleteProject = (project: Project) => {
     if (workspace.projects.length <= 1) {
       window.alert("You must keep at least one project.");
@@ -663,6 +700,7 @@ const deleteFolder = (folder: ExplorerFolder) => {
   onCreateFile={createFile}
   onCreateFolder={createFolder}
   onDeleteFile={deleteFile}
+  onMoveFile={moveFile}
   onDeleteFolder={deleteFolder}
 />
                 <div className="panel-header">
