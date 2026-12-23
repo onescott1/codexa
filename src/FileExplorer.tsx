@@ -41,11 +41,13 @@ export default function FileExplorer({
   onCreateFolder,
   onDeleteFile,
   onMoveFile,
-  onDeleteFolder
+onMoveFolder,
+onDeleteFolder
 }: FileExplorerProps) {
   const [expanded, setExpanded] = useState<string[]>([]);
 const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [movingFileId, setMovingFileId] = useState<string | null>(null);
+  const [movingFolderId, setMovingFolderId] = useState<string | null>(null);
   const toggleFolder = (id: string) => {
     setExpanded(previous =>
       previous.includes(id)
@@ -80,6 +82,16 @@ const submitFolder = () => {
   return folder.parentId
     ? `${getFolderPath(folder.parentId)} / ${folder.name}`
     : folder.name;
+};
+  const isFolderInside = (candidateId: string, parentId: string): boolean => {
+  let current = folders.find(item => item.id === candidateId);
+
+  while (current?.parentId) {
+    if (current.parentId === parentId) return true;
+    current = folders.find(item => item.id === current?.parentId);
+  }
+
+  return false;
 };
   const renderFolder = (parentId: string | null): React.ReactNode => {
     const childFolders = folders.filter(
@@ -144,6 +156,44 @@ borderRadius: 6,
                 >
                   <Trash2 size={14} />
                 </button>
+                {movingFolderId === folder.id ? (
+  <select
+    defaultValue=""
+    onChange={event => {
+      event.stopPropagation();
+      onMoveFolder(folder, event.target.value || null);
+      setMovingFolderId(null);
+    }}
+    style={{
+      background: "#1e293b",
+      color: "#e2e8f0",
+      border: "1px solid #475569",
+      borderRadius: 6,
+      padding: "5px",
+      maxWidth: 130
+    }}
+  >
+    <option value="" disabled>Choose folder</option>
+    <option value="">Project root</option>
+    {folders
+      .filter(item =>
+  item.id !== folder.id &&
+  !isFolderInside(item.id, folder.id)
+)
+      .map(item => (
+        <option key={item.id} value={item.id}>
+          {getFolderPath(item.id)}
+        </option>
+      ))}
+  </select>
+) : (
+  <button
+    onClick={() => setMovingFolderId(folder.id)}
+    title="Move folder"
+  >
+    Move
+  </button>
+)}
               </div>
 
               {isOpen && (
