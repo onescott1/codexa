@@ -25,7 +25,7 @@ type FileExplorerProps = {
   activeFileId: string;
   onSelectFile: (file: ExplorerFile) => void;
   onCreateFile: (folderId: string | null) => void;
-  onCreateFolder: (name: string) => void;
+  onCreateFolder: (name: string, parentId: string | null) => void;
   onDeleteFile: (file: ExplorerFile) => void;
   onMoveFile: (file: ExplorerFile, folderId: string | null) => void;
   onDeleteFolder: (folder: ExplorerFolder) => void;
@@ -66,7 +66,7 @@ const submitFolder = () => {
     return;
   }
 
-  onCreateFolder(name);
+  onCreateFolder(name, selectedFolderId);
   setFolderName("");
   setShowFolderInput(false);
 };
