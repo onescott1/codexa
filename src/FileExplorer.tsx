@@ -44,6 +44,7 @@ export default function FileExplorer({
 }: FileExplorerProps) {
   const [expanded, setExpanded] = useState<string[]>([]);
 const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [movingFileId, setMovingFileId] = useState<string | null>(null);
   const toggleFolder = (id: string) => {
     setExpanded(previous =>
       previous.includes(id)
@@ -166,16 +167,44 @@ borderRadius: 6,
             <FileCode size={16} />
             {file.name}
             <span style={{ flex: 1 }} />
-           <span
-  onClick={event => {
-    event.stopPropagation();
-    onMoveFile(file);
-  }}
-  title="Move file"
-  style={{ cursor: "pointer", marginRight: 10 }}
->
-  Move
-</span>
+           {movingFileId === file.id ? (
+  <select
+    defaultValue=""
+    onClick={event => event.stopPropagation()}
+    onChange={event => {
+      event.stopPropagation();
+      onMoveFile(file, event.target.value || null);
+      setMovingFileId(null);
+    }}
+    style={{
+      background: "#1e293b",
+      color: "#e2e8f0",
+      border: "1px solid #475569",
+      borderRadius: 6,
+      padding: "5px",
+      maxWidth: 130
+    }}
+  >
+    <option value="" disabled>Choose folder</option>
+    <option value="">Project root</option>
+    {folders.map(folder => (
+      <option key={folder.id} value={folder.id}>
+        {folder.name}
+      </option>
+    ))}
+  </select>
+) : (
+  <span
+    onClick={event => {
+      event.stopPropagation();
+      setMovingFileId(file.id);
+    }}
+    title="Move file"
+    style={{ cursor: "pointer", marginRight: 10 }}
+  >
+    Move
+  </span>
+)}
             <span
               onClick={event => {
                 event.stopPropagation();
