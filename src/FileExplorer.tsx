@@ -72,6 +72,14 @@ const submitFolder = () => {
   setShowFolderInput(false);
 };
 
+ const getFolderPath = (folderId: string): string => {
+  const folder = folders.find(item => item.id === folderId);
+  if (!folder) return "";
+
+  return folder.parentId
+    ? `${getFolderPath(folder.parentId)} / ${folder.name}`
+    : folder.name;
+};
   const renderFolder = (parentId: string | null): React.ReactNode => {
     const childFolders = folders.filter(
       folder => folder.parentId === parentId
@@ -189,7 +197,7 @@ borderRadius: 6,
     <option value="">Project root</option>
     {folders.map(folder => (
       <option key={folder.id} value={folder.id}>
-        {folder.name}
+      {getFolderPath(folder.id)}
       </option>
     ))}
   </select>
