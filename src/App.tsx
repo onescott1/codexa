@@ -371,6 +371,46 @@ const moveFile = (file: ProjectFile, folderId: string | null) => {
     )
   }));
 };
+  const moveFolder = (
+  folder: ExplorerFolder,
+  parentId: string | null
+) => {
+  if (!currentProject) return;
+
+  if (folder.id === parentId) return;
+
+  let currentParentId = parentId;
+
+  while (currentParentId) {
+    if (currentParentId === folder.id) {
+      window.alert("A folder cannot be moved inside itself.");
+      return;
+    }
+
+    const parent = currentProject.folders.find(
+      item => item.id === currentParentId
+    );
+
+    currentParentId = parent?.parentId || null;
+  }
+
+  if (folder.parentId === parentId) return;
+
+  setWorkspace(previous => ({
+    projects: previous.projects.map(project =>
+      project.id === activeProjectId
+        ? {
+            ...project,
+            folders: project.folders.map(item =>
+              item.id === folder.id
+                ? { ...item, parentId }
+                : item
+            )
+          }
+        : project
+    )
+  }));
+};
   const deleteProject = (project: Project) => {
     if (workspace.projects.length <= 1) {
       window.alert("You must keep at least one project.");
@@ -684,6 +724,7 @@ const moveFile = (file: ProjectFile, folderId: string | null) => {
   onCreateFolder={createFolder}
   onDeleteFile={deleteFile}
   onMoveFile={moveFile}
+  onMoveFolder={moveFolder}
   onDeleteFolder={deleteFolder}
 />
                 <div className="panel-header">
