@@ -27,7 +27,7 @@ type FileExplorerProps = {
   onCreateFile: (folderId: string | null) => void;
   onCreateFolder: (name: string) => void;
   onDeleteFile: (file: ExplorerFile) => void;
-  onMoveFile: (file: ExplorerFile) => void;
+  onMoveFile: (file: ExplorerFile, folderId: string | null) => void;
   onDeleteFolder: (folder: ExplorerFolder) => void;
 };
 
